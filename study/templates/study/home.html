@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TeachMe — Учись легко</title>
+    <link rel="stylesheet" href="{% static 'study/css/style.css' %}">
+</head>
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <a href="{% url 'home' %}" class="logo">TeachMe</a>
+        <span class="mode">Режим: {{ mode }}</span>
+    </header>
+
+    <section class="hero">
+        <p class="eyebrow">ТВОЙ УМНЫЙ ПОМОЩНИК</p>
+        <h1>Учись легко и эффективно</h1>
+        <p>Отправь конспект и получи учебные карточки
+            с вопросами, ответами и цитатами.</p>
+    </section>
+
+    <section class="panel">
+        <h2>Создать карточки</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                {{ form.title.label_tag }}
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+
+            <div class="form-group">
+                {{ form.text.label_tag }}
+                {{ form.text }}
+                {{ form.text.errors }}
+            </div>
+
+            <button type="submit" class="main-button">
+                Создать и сохранить карточки
+            </button>
+        </form>
+    </section>
+
+    <section class="saved-section">
+        <h2>Мои сохранённые конспекты</h2>
+
+        {% if sources %}
+            <div class="source-list">
+                {% for source in sources %}
+                    <a href="{% url 'source_detail' pk=source.pk %}"
+                       class="source-item">
+
+                        <div>
+                            <h3>{{ source.title }}</h3>
+                            <p>
+                                {{ source.created_at|date:"d.m.Y H:i" }}
+                            </p>
+                        </div>
+
+                        <span class="arrow">→</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty">
+                Пока нет сохранённых конспектов.
+            </div>
+        {% endif %}
+    </section>
+
+    <footer>
+        TeachMe © 2026 — Учись с удовольствием
+    </footer>
+
+</div>
+
+</body>
+</html>
