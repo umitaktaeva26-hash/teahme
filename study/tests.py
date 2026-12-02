@@ -1,15 +1,15 @@
 
-from django.test import TestCase
-from django.urls import reverse
-from django.test.utils import override_settings
 from unittest.mock import patch
 
-from .models import Source, Flashcard
+from django.test import TestCase
+from django.test.utils import override_settings
+from django.urls import reverse
+
 from .demo import DEMO_TEXT
+from .models import Flashcard, Source
 
 
 class SourceDetailTests(TestCase):
-
     def setUp(self):
         self.source = Source.objects.create(
             title="Компьютерные сети",
@@ -22,7 +22,10 @@ class SourceDetailTests(TestCase):
             position=1,
             question="Что такое IP-адрес?",
             answer="IP-адрес — это адрес устройства в сети.",
-            source_quote="IP-адрес — это адрес устройства в IP-сети; он нужен для доставки пакетов получателю.",
+            source_quote=(
+                "IP-адрес — это адрес устройства в IP-сети; "
+                "он нужен для доставки пакетов получателю."
+            ),
         )
 
     def test_source_detail_page_opens(self):
@@ -39,6 +42,7 @@ class SourceDetailTests(TestCase):
             reverse("source_detail", args=[self.source.pk])
         )
 
+        self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.card.answer)
         self.assertContains(response, self.card.source_quote)
         self.assertContains(response, "Показать ответ и цитату")
@@ -64,7 +68,6 @@ class SourceDetailTests(TestCase):
 
 
 class HomeGenerationTests(TestCase):
-
     @override_settings(TEACHME_MODE="demo")
     def test_invalid_demo_text_is_not_saved(self):
         text = (
@@ -88,7 +91,9 @@ class HomeGenerationTests(TestCase):
         self.assertEqual(Flashcard.objects.count(), 0)
 
     @patch("study.views.generate_cards")
-    def test_successful_generation_saves_source_and_cards(self, mock_generate):
+    def test_successful_generation_saves_source_and_cards(
+        self, mock_generate
+    ):
         mock_generate.return_value = [
             {
                 "question": "Вопрос 1",
@@ -127,6 +132,3 @@ class HomeGenerationTests(TestCase):
             response,
             reverse("source_detail", args=[source.pk]),
         )
-from django.test import TestCase
-
-# Create your tests here.

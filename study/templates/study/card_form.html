@@ -1,0 +1,121 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Редактирование карточки — TeachMe</title>
+
+    <link rel="stylesheet" href="{% static 'study/css/style.css' %}">
+</head>
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <a href="{% url 'home' %}" class="logo">TeachMe</a>
+        <a href="{% url 'source_detail' source.pk %}" class="back-link">
+            ← Назад к карточкам
+        </a>
+    </header>
+
+    <section class="hero">
+        <p class="eyebrow">РЕДАКТИРОВАНИЕ</p>
+        <h1>Редактирование карточки</h1>
+
+        <p>
+            Исправьте вопрос, ответ и цитату из исходного конспекта.
+        </p>
+    </section>
+
+    <section class="panel">
+
+        <h2>Изменить карточку</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="error">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.question.id_for_label }}">
+                    {{ form.question.label }}
+                </label>
+
+                {{ form.question }}
+
+                {% for error in form.question.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.answer.id_for_label }}">
+                    {{ form.answer.label }}
+                </label>
+
+                {{ form.answer }}
+
+                {% for error in form.answer.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.source_quote.id_for_label }}">
+                    {{ form.source_quote.label }}
+                </label>
+
+                {{ form.source_quote }}
+
+                {% for error in form.source_quote.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+
+                <p>
+                    Цитата должна полностью совпадать с предложением
+                    из исходного конспекта.
+                </p>
+            </div>
+
+            <div class="panel">
+                <h3>Исходный конспект для сверки</h3>
+
+                <div class="original-text">
+                    {{ source.text|linebreaksbr }}
+                </div>
+            </div>
+
+            <p class="card-status">
+                После сохранения изменений карточка снова потребует проверки.
+            </p>
+
+            <button type="submit" class="main-button">
+                Сохранить изменения
+            </button>
+
+            <a href="{% url 'source_detail' source.pk %}"
+               class="back-link">
+                Отмена
+            </a>
+
+        </form>
+
+    </section>
+
+    <footer>
+        TeachMe © 2026
+    </footer>
+
+</div>
+
+</body>
+</html>

@@ -5,6 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>{{ source.title }} — TeachMe</title>
 
     <link rel="stylesheet" href="{% static 'study/css/style.css' %}">
@@ -37,23 +38,70 @@
     <section class="panel">
         <h2>Исходный конспект</h2>
 
-        <div class="original-text">{{ source.text }}</div>
+        {% autoescape on %}
+            <div class="original-text">
+                {{ source.text|linebreaksbr }}
+            </div>
+        {% endautoescape %}
     </section>
 
     <section class="saved-section">
+
         <h2>Учебные карточки</h2>
 
+        <div class="panel">
+            <h3>
+                Проверено {{ verified_count }} / {{ total_count }}
+            </h3>
+
+            <p>
+                Осталось проверить: {{ pending_count }}
+            </p>
+
+            <p>
+                Всего карточек: {{ total_count }}
+            </p>
+        </div>
+
+        <nav class="filter-links">
+            <a href="?filter=all"
+               {% if selected_filter == "all" %}aria-current="page"{% endif %}>
+                Все ({{ total_count }})
+            </a>
+
+            <a href="?filter=pending"
+               {% if selected_filter == "pending" %}aria-current="page"{% endif %}>
+                Нужно проверить ({{ pending_count }})
+            </a>
+
+            <a href="?filter=verified"
+               {% if selected_filter == "verified" %}aria-current="page"{% endif %}>
+                Проверенные ({{ verified_count }})
+            </a>
+        </nav>
+
         {% for card in cards %}
+
             <article class="flashcard">
 
                 <div class="card-number">
-                    КАРТОЧКА {{ forloop.counter }}
+                    КАРТОЧКА {{ card.position }}
                 </div>
 
                 <h3>{{ card.question }}</h3>
 
+                <p class="card-status">
+                    {% if card.is_verified %}
+                        <strong>Проверено</strong>
+                    {% else %}
+                        <strong>Нужно проверить</strong>
+                    {% endif %}
+                </p>
+
                 <details class="answer-details">
-                    <summary>Показать ответ и цитату</summary>
+                    <summary>
+                        Показать ответ и цитату
+                    </summary>
 
                     <div class="answer">
                         <strong>Ответ</strong>
@@ -66,12 +114,71 @@
                     </div>
                 </details>
 
+                {% if card.is_verified %}
+                    <form method="POST"
+                          action="{% url 'card_review' card.pk %}">
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                name="action"
+                                value="reset"
+                                class="back-link">
+                            Вернуть на проверку
+                        </button>
+                    </form>
+                {% else %}
+                    <form method="POST"
+                          action="{% url 'card_review' card.pk %}">
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                name="action"
+                                value="verify"
+                                class="main-button">
+                            Я проверил карточку
+                        </button>
+                    </form>
+                {% endif %}
+
+                <a href="{% url 'card_edit' card.pk %}"
+                   class="main-button">
+                    Редактировать
+                </a>
+
+                <a href="{% url 'card_delete' card.pk %}"
+                   class="back-link">
+                    Удалить
+                </a>
+
             </article>
+
         {% empty %}
+
             <div class="empty">
-                В этом конспекте пока нет карточек.
+                {% if selected_filter == "pending" %}
+                    <h3>Нет карточек, ожидающих проверки</h3>
+                    <p>Все карточки этого набора уже проверены.</p>
+                {% elif selected_filter == "verified" %}
+                    <h3>Проверенных карточек пока нет</h3>
+                    <p>Проверьте карточки и отметьте их.</p>
+                {% else %}
+                    <h3>Карточек пока нет</h3>
+                    <p>
+                        Все карточки этого набора удалены.
+                        Исходный конспект сохранён и доступен выше.
+                    </p>
+                {% endif %}
             </div>
+
         {% endfor %}
+
+        {% if not cards %}
+            {% if selected_filter != "all" %}
+                <p>
+                    <a href="?filter=all">Показать все карточки ({{ total_count }})</a>
+                </p>
+            {% endif %}
+        {% endif %}
 
     </section>
 

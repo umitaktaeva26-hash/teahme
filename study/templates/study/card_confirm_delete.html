@@ -1,0 +1,76 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Удаление карточки — TeachMe</title>
+
+    <link rel="stylesheet" href="{% static 'study/css/style.css' %}">
+</head>
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <a href="{% url 'home' %}" class="logo">TeachMe</a>
+
+        <a href="{% url 'source_detail' source.pk %}"
+           class="back-link">
+            ← Назад к карточкам
+        </a>
+    </header>
+
+    <section class="hero">
+        <p class="eyebrow">УДАЛЕНИЕ КАРТОЧКИ</p>
+
+        <h1>Подтверждение удаления</h1>
+
+        <p>
+            Вы действительно хотите удалить эту карточку?
+        </p>
+    </section>
+
+    <section class="panel">
+
+        <h2>Вопрос карточки:</h2>
+
+        <p>{{ card.question }}</p>
+
+        <div class="empty">
+            <strong>Внимание!</strong>
+
+            <p>
+                Будет удалена только эта карточка.
+                Исходный конспект и остальные карточки
+                останутся без изменений.
+            </p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <button type="submit" class="main-button">
+                Да, удалить
+            </button>
+        </form>
+
+        <p>
+            <a href="{% url 'source_detail' source.pk %}"
+               class="back-link">
+                Отмена
+            </a>
+        </p>
+
+    </section>
+
+    <footer>
+        TeachMe © 2026
+    </footer>
+
+</div>
+
+</body>
+</html>

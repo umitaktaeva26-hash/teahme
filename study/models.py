@@ -22,6 +22,9 @@ class Flashcard(models.Model):
     answer = models.TextField(max_length=1600)
     source_quote = models.TextField(max_length=1600)
 
+    # Отмечает, проверил ли студент карточку.
+    is_verified = models.BooleanField(default=False)
+
     class Meta:
         ordering = ["position", "id"]
         constraints = [

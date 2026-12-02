@@ -30,7 +30,10 @@ GEMINI_TIMEOUT_SECONDS = os.getenv('GEMINI_TIMEOUT_SECONDS', '25')
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-^8ywxl-=98&f-=le=7zxx3opikqvsw2ythm=g-lgke8d(m3a*d'
+SECRET_KEY = os.getenv(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-local-development-only-change-me'
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
